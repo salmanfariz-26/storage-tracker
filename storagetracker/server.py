@@ -24,6 +24,7 @@ STATIC_DIR = os.path.realpath(os.path.join(PROJECT_ROOT, "static"))
 DEFAULT_DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 MAX_BODY = 16 * 1024
+DRAIN_LIMIT = 1024 * 1024  # read and discard an oversized body up to this, so the 413 arrives
 DATA_VOLUME = "/System/Volumes/Data"
 ROOT_NOTE = (
     "This is the Data volume (/System/Volumes/Data), where your files, apps and other users' "
@@ -376,6 +377,16 @@ def make_handler(app: App, port_ref: list[int]):
             if length < 0:
                 raise ApiError(400, "bad_request", "Bad Content-Length.")
             if length > MAX_BODY:
+                # Closing with unread data makes Windows reset the connection before the
+                # browser sees the 413. Read the excess first (within reason), then close.
+                self.close_connection = True
+                if length <= DRAIN_LIMIT:
+                    left = length
+                    while left > 0:
+                        chunk = self.rfile.read(min(left, 65536))
+                        if not chunk:
+                            break
+                        left -= len(chunk)
                 raise ApiError(413, "too_large", "Request too large.")
             raw = self.rfile.read(length) if length else b"{}"
             try:

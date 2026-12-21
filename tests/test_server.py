@@ -318,7 +318,7 @@ class TestScans(ServerCase):
         self.assertEqual(r["topFiles"][0], {"size": alloc(os.path.join(root, "sub", "big.bin")), "path": "sub/big.bin"})
         exts = {e["ext"]: e for e in r["extensions"]}
         self.assertEqual(exts[".js"]["count"], 2)
-        self.assertEqual(exts[".bin"]["count"], 1)
+        self.assertEqual(exts[".bin"]["count"], 2 if os.name == "nt" else 1)  # "locked" is readable on Windows
         self.assertEqual(sum(e["size"] for e in r["extensions"]) + r["extensionsOther"], r["size"])
         self.assertEqual(r["skippedMounts"], [])
 
