@@ -30,13 +30,19 @@ CATEGORIES: list[tuple[str, str, str, tuple[str, ...]]] = [
      ("zip", "dmg", "pkg", "tar", "gz", "tgz", "bz2", "xz", "7z", "rar", "iso", "ipa", "xip", "zst", "mpkg")),
     ("vms", "Virtual machines & disk images", "Disks used by Docker, virtual machines and emulators.",
      ("vmdk", "vdi", "qcow2", "vhd", "vhdx", "img", "sparseimage", "hdd", "utm")),
-    ("code", "Code & project files", "Source code and project files you or your tools wrote.",
-     ("py", "js", "mjs", "cjs", "ts", "tsx", "jsx", "java", "kt", "swift", "m", "mm", "c", "h", "cpp", "cc",
+    ("python", "Python code", "Python scripts, modules and Jupyter notebooks.",
+     ("py", "pyw", "pyi", "ipynb")),
+    ("java", "Java code", "Java source files, and compiled Java (.class and .jar files).",
+     ("java", "class", "jar")),
+    ("code", "Other code & project files", "Source code in other languages, and project files you or your tools wrote.",
+     ("js", "mjs", "cjs", "ts", "tsx", "jsx", "kt", "swift", "m", "mm", "c", "h", "cpp", "cc",
       "hpp", "rs", "go", "rb", "php", "cs", "scala", "sh", "zsh", "json", "yaml", "yml", "toml", "html",
-      "css", "scss", "sql", "ipynb", "lock", "gradle", "xml", "proto", "vue", "svelte", "dart", "lua", "r")),
+      "css", "scss", "sql", "lock", "gradle", "xml", "proto", "vue", "svelte", "dart", "lua", "r")),
     ("dev", "Developer packages & build output",
      "Downloaded packages, build output and caches that developer tools usually generate.", ()),
     ("apps", "Apps", "Applications and their bundled files.", ()),
+    ("appdata", "App data & caches",
+     "Settings, saved data and caches that apps keep in your Library folder (AppData on Windows).", ()),
     ("other", "Other", "Files whose kind can't be told from the name.", ()),
 ]
 
@@ -68,6 +74,17 @@ PACKAGE_SUFFIXES = {
     ".xcarchive": "dev",
 }
 
+# Folders where apps keep their own data. A file inside one whose kind can't be told
+# from its name counts as app data rather than "Other". Photos, videos and so on keep
+# their own kind wherever they are.
+APPDATA_DIRS = {"Library", "AppData"}
+
+
+def under_appdata(path: str) -> bool:
+    """True if any folder in ``path`` is an app-data folder (by name only)."""
+    return any(part in APPDATA_DIRS for part in path.replace("\\", "/").split("/"))
+
+
 # Single files known by full name.
 NAMED_FILES = {"docker.raw": "vms", "docker.qcow2": "vms"}
 
@@ -80,10 +97,16 @@ def package_kind(dir_name: str) -> str | None:
     return None
 
 
-def classify(file_name: str, context: str | None = None) -> str:
-    """Kind of one file. ``context`` is the kind of the package/tool folder it sits in."""
+def classify(file_name: str, context: str | None = None, in_appdata: bool = False) -> str:
+    """Kind of one file. ``context`` is the kind of the package/tool folder it sits in;
+    ``in_appdata`` says it sits inside an app-data folder (see APPDATA_DIRS)."""
     if context:
         return context
+    kind = _classify_name(file_name)
+    return "appdata" if in_appdata and kind == "other" else kind
+
+
+def _classify_name(file_name: str) -> str:
     low = file_name.lower()
     if low in NAMED_FILES:
         return NAMED_FILES[low]
@@ -97,6 +120,6 @@ def classify(file_name: str, context: str | None = None) -> str:
 
 def public_list() -> list[dict]:
     return [{"id": cid, "label": label, "description": desc,
-             "basis": "file name" if cid == "screenshots" else "folder name" if cid in ("dev", "apps") else "file extension" if exts else "no match",
+             "basis": "file name" if cid == "screenshots" else "folder name" if cid in ("dev", "apps", "appdata") else "file extension" if exts else "no match",
              "examples": [f".{e}" for e in exts[:6]]}
             for cid, label, desc, exts in CATEGORIES]

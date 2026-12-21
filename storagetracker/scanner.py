@@ -168,6 +168,9 @@ def scan(
         id(root): ("dev" if root_name in REBUILDABLE else categories.package_kind(root_name))
     }
 
+    # Whether each folder sits inside an app-data folder (Library, AppData).
+    appdata: dict[int, bool] = {id(root): categories.under_appdata(root_path)}
+
     def add_kind(cid: str, size: int, rel_path: str, is_file: bool) -> None:
         b = kinds.setdefault(cid, [0, 0])
         b[0] += size
@@ -191,6 +194,7 @@ def scan(
         node, abspath, rel, kind, inside, expanded = stack.pop()
         if expanded:
             context.pop(id(node), None)
+            appdata.pop(id(node), None)
             parent = parents.pop(id(node), None)
             if parent is not None:
                 parent.size += node.size
@@ -265,6 +269,7 @@ def scan(
                     parent_ctx = context.get(id(node))
                     context[id(child)] = parent_ctx or ("dev" if REBUILDABLE.get(entry.name)
                                                         else categories.package_kind(entry.name))
+                    appdata[id(child)] = appdata.get(id(node), False) or entry.name in categories.APPDATA_DIRS
                     stack.append((child, entry.path, child_rel, child_kind, inside or bool(child_kind), False))
                     continue
 
@@ -284,7 +289,8 @@ def scan(
                 bucket = exts.setdefault(extension_of(entry.name), [0, 0])
                 bucket[0] += size
                 bucket[1] += 1
-                add_kind(categories.classify(entry.name, context.get(id(node))), size, child_rel, True)
+                add_kind(categories.classify(entry.name, context.get(id(node)), appdata.get(id(node), False)),
+                         size, child_rel, True)
                 if len(top) < TOP_FILES:
                     heapq.heappush(top, (size, child_rel))
                 elif size > top[0][0]:

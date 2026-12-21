@@ -21,7 +21,7 @@ function friendlyPath(p) {
 const baseName = (p) => p.split(/[\\/]/).filter(Boolean).pop() || p;
 const parentPath = (p) => p.slice(0, Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\")));
 const kindLabel = (id) => state.kinds.find((k) => k.id === id)?.label || id;
-const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const lower = (s) => (/^(Python|Java)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 function itemSentence(it) {
   const name = baseName(it.path);
@@ -505,7 +505,7 @@ function renderPicker() {
       const on = state.editor.items.has(itemKey(it));
       return h("label", { class: "quick" },
         h("input", { type: "checkbox", checked: on, onchange: (e) => toggleItem(it, e.target.checked) }),
-        ` All ${plural(k.files, lower(k.label).replace(/ & .*/, "").replace(/s$/, ""))} here (${fmtBytes(k.size)})`);
+        ` All ${plural(k.files, lower(k.label).replace(/ & .*/, "").replace(/s$/, "").replace(/ code$/, " file"))} here (${fmtBytes(k.size)})`);
     });
     const thisFolder = { path: b.path, type: "folder", only: [], recursive: true };
 

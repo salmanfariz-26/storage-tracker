@@ -61,7 +61,7 @@ class TestClassify(unittest.TestCase):
             "r.pdf": "documents", "notes.TXT": "documents",
             "x.zip": "archives", "x.tar.gz": "archives", "setup.dmg": "archives",
             "disk.vmdk": "vms", "Docker.raw": "vms", "docker.RAW": "vms",
-            "main.py": "code", "package.json": "code",
+            "main.py": "python", "nb.ipynb": "python", "App.java": "java", "lib.jar": "java", "package.json": "code", "app.js": "code",
             "README": "other", "Makefile": "other", ".bashrc": "other", ".DS_Store": "other",
             "file.": "other", "x.unknownext": "other", "...": "other",
         }
@@ -104,6 +104,7 @@ class TestScannerKinds(TempCase):
         f["pdf"] = write(self.p("Docs", "r.pdf"), 7_000)
         f["tgz"] = write(self.p("Arch", "x.tar.gz"), 9_000)
         f["py"] = write(self.p("Code", "main.py"), 3_000)
+        f["java"] = write(self.p("Code", "Main.java"), 2_000)
         f["readme"] = write(self.p("Misc", "README"), 1_000)
         f["hidden"] = write(self.p("Misc", ".hidden"), 500)
         f["nmjpg"] = write(self.p("web", "node_modules", "pkg", "logo.jpg"), 11_000)
@@ -124,13 +125,31 @@ class TestScannerKinds(TempCase):
             "audio": [a["song"], 1],
             "documents": [a["top"] + a["pdf"], 2],
             "archives": [a["tgz"], 1],
-            "code": [a["py"], 1],
+            "python": [a["py"], 1],
+            "java": [a["java"], 1],
             "dev": [a["nmjpg"] + a["nmjs"], 2],
             "other": [a["readme"] + a["hidden"] + a["link"], 2],  # symlink: bytes only
         }
         self.assertEqual(res.kinds, want)
         self.assertEqual(sum(v[0] for v in res.kinds.values()), res.root.size)
         self.assertEqual(sum(v[1] for v in res.kinds.values()), res.root.files)
+
+    def test_app_data_kind_inside_library_folders(self):
+        f = {
+            "blob": write(self.p("Library", "Caches", "com.example", "Cache.db-wal"), 8_000),
+            "noext": write(self.p("Library", "Containers", "data", "store"), 6_000),
+            "pic": write(self.p("Library", "Wallpaper.jpg"), 4_000),
+            "loose": write(self.p("Projects", "notes"), 2_000),
+        }
+        a = {k: alloc(v) for k, v in f.items()}
+        res = scanner.scan(self.root)
+        self.assertEqual(res.kinds["appdata"], [a["blob"] + a["noext"], 2])
+        self.assertEqual(res.kinds["photos"], [a["pic"], 1])  # a photo stays a photo
+        self.assertEqual(res.kinds["other"], [a["loose"], 1])  # outside Library: still Other
+        self.assertEqual(sum(v[0] for v in res.kinds.values()), res.root.size)
+        # Scanning the Library folder itself gives the same answer.
+        lib = scanner.scan(self.p("Library"))
+        self.assertEqual(lib.kinds["appdata"], [a["blob"] + a["noext"], 2])
 
     def test_kind_where_top_level(self):
         f = self.build()

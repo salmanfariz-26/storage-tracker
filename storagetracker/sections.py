@@ -141,7 +141,7 @@ def browse(path: str, roots: list[str], home: str) -> dict:
                 folders.append({"name": entry.name, "path": entry.path, "type": "folder",
                                 "package": categories.LABELS.get(pk) if pk else None})
                 continue
-            kind = categories.classify(entry.name, ctx)
+            kind = categories.classify(entry.name, ctx, categories.under_appdata(real))
             size = allocated(st)
             k = kinds_here.setdefault(kind, [0, 0])
             k[0] += 1
@@ -255,7 +255,8 @@ def _walk(item: dict, cancel: threading.Event, progress: SectionProgress):
         if not stat.S_ISREG(st.st_mode):
             counts["missing"] = 1  # replaced by a folder or a shortcut since it was picked
             return counts
-        kind = categories.classify(os.path.basename(path), context_for_path(path))
+        kind = categories.classify(os.path.basename(path), context_for_path(path),
+                                   categories.under_appdata(os.path.dirname(path)))
         if only and kind not in only:
             counts["excluded"] = 1
             return counts
@@ -272,6 +273,7 @@ def _walk(item: dict, cancel: threading.Event, progress: SectionProgress):
         if cancel.is_set():
             raise Cancelled()
         d, ctx = stack.pop()
+        in_appdata = categories.under_appdata(d)
         try:
             it = os.scandir(d)
         except PermissionError:
@@ -297,7 +299,7 @@ def _walk(item: dict, cancel: threading.Event, progress: SectionProgress):
                         sub = ctx or ("dev" if entry.name in REBUILDABLE else categories.package_kind(entry.name))
                         stack.append((entry.path, sub))
                     continue
-                kind = categories.classify(entry.name, ctx)
+                kind = categories.classify(entry.name, ctx, in_appdata)
                 if only and kind not in only:
                     counts["excluded"] += 1
                     continue

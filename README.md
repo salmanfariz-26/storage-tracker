@@ -17,10 +17,13 @@ A local storage dashboard for macOS, Windows and Linux. It groups files by kind 
   below list contents, rebuildable folders, largest files, file types and the size history.
 - **By kind of file**: a scanned folder split into plain groups (Photos & images, Movies &
   video, Music & audio, Documents, Archives & installers, Virtual machines & disk images,
-  Code, Developer packages & build output, Apps, Other), with where each kind mostly
+  Python code, Java code, Other code & project files, Developer packages & build output,
+  Apps, App data & caches, Other), with where each kind mostly
   lives and its largest files. This is an **estimate from file names**: the extension, or
   the app folder a file sits in (a Photos library counts as photos, `node_modules` as
-  developer packages). Files are never opened, so a photo's subject can't be known.
+  developer packages). Files with no telling ending that sit inside a `Library` or
+  `AppData` folder count as app data. Files are never opened, so a photo's subject can't
+  be known.
 - **Your sections**: your own groups, such as "Function photos". Pick folders and individual
   files by clicking through Home, Pictures, Movies and so on. No paths to type. A folder can be
   limited to one kind ("only photos") or to its own level. A section is a saved list only:
@@ -122,7 +125,7 @@ not counted.
 python3 -m unittest discover -s tests -v
 ```
 
-126 tests. They build synthetic directory trees in temporary folders and start the server
+127 tests. They build synthetic directory trees in temporary folders and start the server
 on a random loopback port, with a temporary home and volumes folder. Disk totals are
 mocked, `/` mapping is tested against a fake Data volume, and no real user folder or
 volume is read. Kind and section tests check that totals add up, overlaps and shared

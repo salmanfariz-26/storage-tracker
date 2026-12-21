@@ -647,7 +647,8 @@ function strataBand(kinds, total, { onPick = null, label = "Kinds of file" } = {
     small.length ? h("p", { class: "strata-more" }, `Also: ${small.map((k) => `${lowerFirst(k.label)} ${fmtBytes(k.size)}`).join(", ")}.`) : null);
   return wrap;
 }
-const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+// Keep names of languages capitalised ("Python code"); lower-case the rest mid-sentence.
+const lowerFirst = (s) => (/^(Python|Java)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 function removeControl(path) {
   if (!state.confirmRemove) {

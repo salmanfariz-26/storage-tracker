@@ -375,6 +375,9 @@ button.layer:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px;
 .k-archives { --kc: var(--k-neutral); background-color: var(--kc); background-image: repeating-linear-gradient(45deg, var(--hatch) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 7px); }
 .k-vms { --kc: var(--k-neutral); background-color: var(--kc); background-image: radial-gradient(var(--hatch) 1.3px, transparent 1.6px); background-size: 6px 6px; }
 .k-code { --kc: var(--k-neutral); background-color: var(--kc); background-image: repeating-linear-gradient(90deg, var(--hatch) 0 1.5px, transparent 1.5px 6px); }
+.k-python { --kc: var(--k-neutral); background-color: var(--kc); background-image: repeating-linear-gradient(45deg, var(--hatch) 0 1.5px, transparent 1.5px 6px); }
+.k-java { --kc: var(--k-neutral); background-color: var(--kc); background-image: repeating-linear-gradient(0deg, var(--hatch) 0 1.5px, transparent 1.5px 6px), repeating-linear-gradient(90deg, var(--hatch) 0 1.5px, transparent 1.5px 6px); }
+.k-appdata { --kc: var(--k-other); background-color: var(--kc); background-image: radial-gradient(var(--hatch) 1px, transparent 1.3px); background-size: 4px 4px; }
 .k-other { --kc: var(--k-other); background-color: var(--kc); }
 
 .strata-labels { position: relative; height: 44px; margin-top: 8px; }
@@ -754,7 +757,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .b-icon.audio { background: var(--k-audio); }
 .b-icon.apps { background: var(--k-apps); }
 .b-icon.dev { background: var(--k-dev); }
-.b-icon.archives, .b-icon.vms, .b-icon.code { background: var(--k-neutral); }
+.b-icon.archives, .b-icon.vms, .b-icon.code, .b-icon.python, .b-icon.java, .b-icon.appdata { background: var(--k-neutral); }
 button.b-open:hover .b-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
 
 .tray {
