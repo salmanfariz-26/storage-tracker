@@ -334,7 +334,7 @@ class TestScans(ServerCase):
         status, js = self.get_json(f"/api/scans/{done['id']}/children")
         self.assertEqual((status, js["size"]), (200, r["size"]))
         status, js = self.get_json(f"/api/scans/{done['id']}/children?rel=locked")
-        self.assertEqual((status, js["denied"]), (200, True))
+        self.assertEqual((status, js["denied"]), (200, os.name != "nt"))  # unlocked on Windows
         status, js = self.get_json(f"/api/scans/{done['id']}/children?rel=nope")
         self.assertEqual((status, js["error"]["code"]), (404, "no_such_folder"))
         status, js = self.get_json(f"/api/scans/{done['id']}/children?rel=../..")
@@ -350,7 +350,7 @@ class TestScans(ServerCase):
                 break
             time.sleep(0.05)
         self.assertEqual(len(hist), 1)
-        self.assertEqual((hist[0]["size"], hist[0]["files"], hist[0]["denied"]), (r["size"], 5, 1))
+        self.assertEqual((hist[0]["size"], hist[0]["files"], hist[0]["denied"]), (r["size"], *((6, 0) if os.name == "nt" else (5, 1))))
         status, js = self.get_json("/api/folders")
         api_hist = {f["path"]: f["history"] for f in js["folders"]}[root]
         self.assertEqual(len(api_hist), 1)
