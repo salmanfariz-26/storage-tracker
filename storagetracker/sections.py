@@ -31,7 +31,7 @@ import time
 import uuid
 
 from . import categories
-from .scanner import REBUILDABLE, Cancelled, allocated, is_shortcut
+from .scanner import REBUILDABLE, Cancelled, allocated, entry_stat, is_shortcut
 
 MAX_ITEMS = 2000           # picked items per section
 MAX_SECTIONS = 100
@@ -129,7 +129,7 @@ def browse(path: str, roots: list[str], home: str) -> dict:
         for entry in it:
             total += 1
             try:
-                st = entry.stat(follow_symlinks=False)
+                st = entry_stat(entry)
             except OSError:
                 unreadable += 1
                 continue
@@ -285,7 +285,7 @@ def _walk(item: dict, cancel: threading.Event, progress: SectionProgress):
         with it:
             for entry in it:
                 try:
-                    est = entry.stat(follow_symlinks=False)
+                    est = entry_stat(entry)
                 except PermissionError:
                     counts["denied"] += 1
                     continue

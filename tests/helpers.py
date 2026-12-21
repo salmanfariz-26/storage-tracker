@@ -13,8 +13,10 @@ def write(path, size=0, data=None):
 
 
 def alloc(path):
-    st = os.lstat(path)
-    return st.st_blocks * 512
+    """Bytes the scanner should count for one entry (allocated blocks, or the size on
+    systems such as Windows that don't report blocks)."""
+    from storagetracker.scanner import allocated
+    return allocated(os.lstat(path))
 
 
 def tree_alloc(root):

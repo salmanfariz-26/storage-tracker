@@ -60,6 +60,18 @@ def is_shortcut(st: os.stat_result) -> bool:
     return stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
 
 
+def entry_stat(entry: os.DirEntry) -> os.stat_result:
+    """Stat of a directory entry without following links.
+
+    On Windows, DirEntry.stat() leaves st_dev, st_ino and st_nlink at 0, which would make
+    every subfolder look like another drive (and skip it) and hide hard links. There we
+    ask the file system directly, which fills them in.
+    """
+    if os.name == "nt":
+        return os.stat(entry.path, follow_symlinks=False)
+    return entry.stat(follow_symlinks=False)
+
+
 def allocated(st: os.stat_result) -> int:
     blocks = getattr(st, "st_blocks", None)
     if blocks is None:  # non-POSIX fallback
@@ -237,7 +249,7 @@ def scan(
                     break
                 child_rel = f"{rel}/{entry.name}" if rel else entry.name
                 try:
-                    st = entry.stat(follow_symlinks=False)
+                    st = entry_stat(entry)
                 except PermissionError:
                     denied_count += 1
                     if len(denied) < MAX_DENIED_LISTED:

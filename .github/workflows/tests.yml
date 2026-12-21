@@ -17,8 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows is not covered yet: the suite assumes Unix permissions and allocation.
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
@@ -27,5 +26,10 @@ jobs:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
       - name: Run the test suite (synthetic folders only)
+        # On Windows the default temp folder sits inside AppData, which would make every
+        # test file count as "App data". Use the runner's own temp folder instead.
+        env:
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
         run: python -m unittest discover -s tests -v
 
