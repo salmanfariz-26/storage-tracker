@@ -138,6 +138,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--wall); color: var(--on-wall); padding: 8px 14px; border-radius: var(--r-ctl);
 }
 .skip:focus { top: 12px; }
+.demo-note { margin: 0; padding: 10px 24px; background: var(--slab); color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+.demo-note strong { color: var(--ink); }
+.demo-note a { color: var(--accent); text-underline-offset: 3px; }
 .banner { margin: 0; padding: 10px 24px; background: var(--red); color: var(--on-red); font-weight: 600; font-size: 14px; }
 
 /* ================================================================ shell */

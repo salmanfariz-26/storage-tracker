@@ -1,0 +1,12 @@
+# Render Blueprint for the public online demo.
+# It runs Storage Tracker in --hosted mode: it scans only a folder of made-up demo
+# files created at startup, never the server's own files. No packages to install.
+services:
+  - type: web
+    name: storage-tracker
+    runtime: python
+    plan: free
+    buildCommand: echo "Standard library only, nothing to install"
+    startCommand: python -m storagetracker --hosted
+    healthCheckPath: /
+    autoDeploy: true

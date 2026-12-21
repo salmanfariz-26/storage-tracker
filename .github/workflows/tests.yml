@@ -1,0 +1,50 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 1 * *" # 06:00 UTC on the 1st of every month, to catch new Python or OS changes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - name: Run the test suite (synthetic folders only)
+        run: python -m unittest discover -s tests -v
+
+  online-demo:
+    name: Online demo starts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Start it the way Render does and check it answers
+        env:
+          PORT: "10000"
+        run: |
+          python -m storagetracker --hosted &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:10000/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:10000/ | grep -q "Storage Tracker"
+          curl -fsS http://127.0.0.1:10000/api/folders | grep -q '"hosted": true'
+          curl -fsS http://127.0.0.1:10000/api/disk | grep -q '"demo": true'
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "X-Storage-Tracker: 1" \
+            -H "Content-Type: application/json" -d '{"path":"/etc"}' http://127.0.0.1:10000/api/scans)
+          test "$code" = "403"
