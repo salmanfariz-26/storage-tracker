@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storage Tracker</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/theme.js"></script>
+  <script src="/motion.js" defer></script>
+  <script src="/sections.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to folder map</a>
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+  <div class="app">
+    <aside class="side" aria-label="Disk and tracked folders">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle class="bm-b" cx="12" cy="12" r="10"/><path class="bm-a" d="M12 2a10 10 0 0 1 9.5 6.9L12 12z"/><circle class="bm-c" cx="12" cy="12" r="3"/></svg>
+        <span>Storage Tracker</span>
+      </div>
+
+      <button type="button" class="find" id="find" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Find a folder or action</span><kbd id="find-key">⌘K</kbd>
+      </button>
+
+      <section class="disk" aria-labelledby="disk-title" id="disk" aria-busy="true">
+        <h2 id="disk-title" class="side-h">This computer</h2>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-bar"></div>
+        <div class="sk sk-line short"></div>
+      </section>
+
+      <section class="tracked" aria-labelledby="folders-title">
+        <h2 id="folders-title" class="side-h">Folders</h2>
+        <ul id="folders" class="folder-list"></ul>
+        <form id="add-form" class="add" novalidate>
+          <label for="add-path">Track a folder</label>
+          <div class="add-row">
+            <input id="add-path" name="path" type="text" list="suggest-list" autocomplete="off"
+                   spellcheck="false" placeholder="~/Developer" aria-describedby="add-hint add-error">
+            <button type="submit">Track</button>
+          </div>
+          <datalist id="suggest-list"></datalist>
+          <p id="add-hint" class="hint">Choose a suggested place above, or enter a full path (like ~/Downloads).</p>
+          <p id="add-error" class="field-error" hidden></p>
+        </form>
+      </section>
+
+      <section class="tracked" aria-labelledby="sections-title">
+        <h2 id="sections-title" class="side-h">Your sections</h2>
+        <ul id="section-list" class="folder-list"></ul>
+        <button type="button" id="new-section" class="newsec">New section</button>
+      </section>
+
+      <nav class="side-foot" aria-label="Appearance and about">
+        <div class="themes" id="themes" role="radiogroup" aria-label="Appearance"></div>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <span>Runs on 127.0.0.1 only</span>
+      </nav>
+    </aside>
+
+    <main id="main" class="main" tabindex="-1">
+      <a class="to-nav" href="#folders-title">Folders and sections</a>
+      <div id="view"></div>
+    </main>
+  </div>
+  <nav class="foot-mobile" aria-label="About">
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <span>Runs on 127.0.0.1 only</span>
+  </nav>
+</body>
+</html>

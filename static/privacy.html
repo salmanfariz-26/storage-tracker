@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy - Storage Tracker</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <main class="doc">
+    <div class="doc-top">
+      <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle class="bm-b" cx="12" cy="12" r="10"/><path class="bm-a" d="M12 2a10 10 0 0 1 9.5 6.9L12 12z"/><circle class="bm-c" cx="12" cy="12" r="3"/></svg><span>Storage Tracker</span></a>
+      <nav aria-label="Pages"><a href="/privacy.html">Privacy</a> &nbsp; <a href="/terms.html">Terms</a></nav>
+    </div>
+    <h1>Privacy</h1>
+    <p class="dated">Effective 20 December 2026</p>
+    <p>Storage Tracker runs entirely on your computer. It has no accounts, analytics or telemetry, and the page only talks to its own server at 127.0.0.1.</p>
+    <h2>What it reads</h2>
+    <p>When you start a scan, it reads file system metadata for the folder you chose: names, sizes, allocated blocks where available, and whether each item is a file or a folder. It never opens files or reads their contents. It doesn't follow symbolic links or cross onto other volumes.</p>
+    <p>Disk totals come from the operating system's volume statistics.</p>
+    <h2>What it keeps</h2>
+    <p>The folders you track, plus each scan's total size, file count and time, are saved in <code>data/state.json</code> inside the project folder. Detailed breakdowns, including folder and file names, stay in memory and are gone when the server stops. If you stop tracking a folder, its history is kept so it's there if you track it again.</p>
+    <p>Your sections are saved in the same file: each section's name, the locations of the folders and files you picked, and each measurement's total size and file count. Removed sections stay there too, so you can bring them back. Your files themselves are never copied, moved or tagged.</p>
+    <p>Your appearance choice (System, Light or Dark) is remembered by your browser for this page, in its local storage. It is the only thing kept in the browser.</p>
+    <h2>Who can reach it</h2>
+    <p>The server listens on the loopback interface only. It refuses requests addressed to any other host name, and it refuses requests from other websites. Other machines on your network can't connect.</p>
+    <h2>Removing your data</h2>
+    <p>Stop the server and delete the project's <code>data</code> folder. To forget the appearance choice too, clear this site's data in your browser. Nothing is stored anywhere else.</p>
+  </main>
+</body>
+</html>

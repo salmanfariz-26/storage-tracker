@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms - Storage Tracker</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <main class="doc">
+    <div class="doc-top">
+      <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle class="bm-b" cx="12" cy="12" r="10"/><path class="bm-a" d="M12 2a10 10 0 0 1 9.5 6.9L12 12z"/><circle class="bm-c" cx="12" cy="12" r="3"/></svg><span>Storage Tracker</span></a>
+      <nav aria-label="Pages"><a href="/privacy.html">Privacy</a> &nbsp; <a href="/terms.html">Terms</a></nav>
+    </div>
+    <h1>Terms of use</h1>
+    <p class="dated">Effective 20 December 2026</p>
+    <p>Storage Tracker is a personal, local utility provided as is, without warranty of any kind.</p>
+    <h2>What it does</h2>
+    <p>It measures storage and reports it. It doesn't delete, move or change your files, and it doesn't change system settings. "Rebuildable" is a hint based on folder names such as <code>node_modules</code> or <code>DerivedData</code>. It is a guess from the name, not a guarantee, and not advice to remove anything: a project may still need those folders.</p>
+    <h2>Accuracy</h2>
+    <p>Sizes use bytes allocated on disk where available; otherwise they use file size. A file with several names (hard links) is counted once, in size and in file counts. APFS clones can still be counted more than once, and purgeable space and local snapshots aren't shown separately. Folders your operating system won't let it read are left out, and the scan says so.</p>
+    <p>On macOS, a scan of <code>/</code> covers the Data volume (<code>/System/Volumes/Data</code>), because <code>/</code> itself is the read-only system volume. Without Full Disk Access, protected areas are skipped, so that total is a lower bound.</p>
+    <h2>Your responsibility</h2>
+    <p>You choose which folders to scan and what to do with the results. Only run it on machines you're allowed to inspect.</p>
+  </main>
+</body>
+</html>
