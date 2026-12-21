@@ -125,8 +125,9 @@ not counted.
 python3 -m unittest discover -s tests -v
 ```
 
-GitHub Actions (`.github/workflows/tests.yml`) runs them on macOS and Linux with Python 3.12 to 3.14
-on every push and on the 1st of each month. Windows is not covered yet.
+GitHub Actions (`.github/workflows/tests.yml`) runs them on macOS, Linux and Windows with
+Python 3.12 to 3.14 on every push and on the 1st of each month. On Windows, tests of Unix-only
+behaviour (permission locks, the macOS "/" mapping, `statvfs`) are skipped, each with its reason.
 
 127 tests. They build synthetic directory trees in temporary folders and start the server
 on a random loopback port, with a temporary home and volumes folder. Disk totals are
