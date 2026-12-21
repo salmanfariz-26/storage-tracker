@@ -1,9 +1,4 @@
-"""HTTP server for Storage Tracker. Standard library only.
-
-Normally it binds to this computer only (127.0.0.1). ``--hosted`` is the public online
-demo: it listens on all interfaces but only ever looks inside a made-up demo folder
-(see hosted.py), never at the server's own files.
-"""
+"""Localhost-only HTTP server for Storage Tracker. Standard library only."""
 
 from __future__ import annotations
 
@@ -13,7 +8,6 @@ import json
 import mimetypes
 import os
 import sys
-import tempfile
 import threading
 import time
 import uuid
@@ -22,7 +16,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import categories, disk, hosted, scanner, sections
+from . import categories, disk, scanner, sections
 from .state import StateStore
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,10 +35,6 @@ ROOT_NOTE = (
 )
 MAX_JOBS_KEPT = 3  # finished scans kept in memory; each holds a folder tree
 MAX_RUNNING = 3
-HOSTED_MAX_FOLDERS = 40  # tracked folders kept by the public demo
-HOSTED_MAX_REMOVED_SECTIONS = 50
-OUTSIDE_DEMO = ("This online demo can only look inside its own demo folder. "
-                "Download Storage Tracker from GitHub to scan your own computer.")
 TREEMAP_NESTED = 16  # grandchildren sent per folder for the two-level treemap
 
 # Common places engineers lose space. Only offered if they exist on this Mac.
@@ -92,7 +82,7 @@ def os_error_to_api(exc: OSError, path: str) -> ApiError:
     return ApiError(500, "os_error", exc.strerror or str(exc))
 
 
-def normalize_path(raw, home: str, confine: str | None = None) -> str:
+def normalize_path(raw, home: str) -> str:
     if not isinstance(raw, str) or not raw.strip():
         raise ApiError(400, "bad_path", "Enter a folder path.")
     if "\x00" in raw or len(raw) > 4096:
@@ -106,10 +96,7 @@ def normalize_path(raw, home: str, confine: str | None = None) -> str:
     # On macOS "/" is the sealed system volume; user data sits on the Data volume,
     # joined to "/" by firmlinks. Scanning "/" itself would skip nearly everything,
     # so "/" means the Data volume here. The UI says so (see ROOT_NOTE).
-    if confine is not None:
-        if not hosted.inside(path, confine):
-            raise ApiError(403, "outside_demo", OUTSIDE_DEMO)
-    elif path == "/" and os.path.isdir(DATA_VOLUME):
+    if path == "/" and os.path.isdir(DATA_VOLUME):
         path = DATA_VOLUME
     try:
         st = os.stat(path)
@@ -220,20 +207,13 @@ class SectionJob:
 
 
 class App:
-    def __init__(self, data_dir: str, home: str, volumes_dir: str = "/Volumes", demo_disk: bool = False,
-                 hosted_mode: bool = False):
-        self.hosted = hosted_mode
-        self.demo_disk = demo_disk or hosted_mode  # never report the server's real disk
+    def __init__(self, data_dir: str, home: str, volumes_dir: str = "/Volumes", demo_disk: bool = False):
+        self.demo_disk = demo_disk
         self.store = StateStore(data_dir)
         self.home = home
         self.volumes_dir = volumes_dir
         self.jobs: dict[str, Job] = {}
         self.lock = threading.Lock()
-
-    @property
-    def confine(self) -> str | None:
-        """In hosted mode every path must sit inside the demo home."""
-        return os.path.realpath(self.home) if self.hosted else None
 
     # ----- scans -------------------------------------------------------------
     def start_scan(self, path: str) -> Job:
@@ -335,18 +315,8 @@ def make_handler(app: App, port_ref: list[int]):
             pass
 
         # ----- guards ---------------------------------------------------------
-        def _host_name(self) -> str | None:
-            host = (self.headers.get("Host") or "").strip()
-            if host.startswith("["):
-                end = host.find("]")
-                return host[1:end].lower() if end > 0 else None
-            return (host.rsplit(":", 1)[0] if ":" in host else host).lower() or None
-
         def _host_ok(self) -> bool:
-            """Blocks DNS-rebinding: only accept requests addressed to loopback.
-            The public demo has no private data to rebind to, so any Host is accepted."""
-            if app.hosted:
-                return self._host_name() is not None
+            """Blocks DNS-rebinding: only accept requests addressed to loopback."""
             host = (self.headers.get("Host") or "").strip()
             if host.startswith("["):
                 end = host.find("]")
@@ -363,10 +333,7 @@ def make_handler(app: App, port_ref: list[int]):
                 return False  # sandboxed frames and file:// pages send "null"
             if origin and origin != "null":
                 parsed = urlparse(origin)
-                if app.hosted:
-                    if parsed.hostname != self._host_name():
-                        return False  # the page must come from this same site
-                elif parsed.hostname not in LOOPBACK or parsed.port != port_ref[0]:
+                if parsed.hostname not in LOOPBACK or parsed.port != port_ref[0]:
                     return False
             site = self.headers.get("Sec-Fetch-Site")
             if site and site not in ("same-origin", "none"):
@@ -387,8 +354,6 @@ def make_handler(app: App, port_ref: list[int]):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("X-Frame-Options", "DENY")
-            if app.hosted:
-                self.send_header("Strict-Transport-Security", "max-age=31536000")
             self.send_header(
                 "Content-Security-Policy",
                 "default-src 'self'; connect-src 'self'; img-src 'self' data:; "
@@ -477,15 +442,12 @@ def make_handler(app: App, port_ref: list[int]):
                     if f["path"] == DATA_VOLUME:
                         f["note"] = ROOT_NOTE
                 self._send_json(200, {"folders": folders, "suggestions": app.suggestions(), "home": app.home,
-                                      "dataVolume": DATA_VOLUME, "platform": sys.platform,
-                                      "hosted": app.hosted})
+                                      "dataVolume": DATA_VOLUME, "platform": sys.platform})
                 return
 
             if parts == ["folders"] and method == "POST":
                 raw = self._body().get("path")
-                path = normalize_path(raw, app.home, app.confine)
-                if app.hosted and len(app.store.folders()) >= HOSTED_MAX_FOLDERS:
-                    raise ApiError(400, "too_many_folders", "The demo is tracking as many folders as it can. Stop tracking one first.")
+                path = normalize_path(raw, app.home)
                 added = app.store.add_folder(path)
                 payload = {"path": path, "added": added}
                 if path == DATA_VOLUME:
@@ -502,8 +464,6 @@ def make_handler(app: App, port_ref: list[int]):
                 raw = raw.strip()
                 if raw == "~" or raw.startswith(("~/", "~\\")):
                     raw = app.home + raw[1:]
-                if app.hosted and os.path.realpath(raw) == app.confine:
-                    raise ApiError(403, "demo_folder", "The demo folder stays tracked so every visitor has something to see.")
                 # The folder may no longer exist, so normalise without requiring it.
                 if not (app.store.remove_folder(raw) or app.store.remove_folder(os.path.realpath(raw))):
                     raise ApiError(404, "not_tracked", "That folder is not being tracked.")
@@ -512,7 +472,7 @@ def make_handler(app: App, port_ref: list[int]):
 
             if parts == ["scans"] and method == "POST":
                 raw = self._body().get("path")
-                path = normalize_path(raw, app.home, app.confine)
+                path = normalize_path(raw, app.home)
                 job = app.start_scan(path)
                 self._send_json(202, job.summary())
                 return
@@ -586,9 +546,7 @@ def make_handler(app: App, port_ref: list[int]):
                     if sid is not None and not isinstance(sid, str):
                         raise ApiError(400, "bad_section", "Bad section id.")
                     if not sid:
-                        current, removed = app.store.sections()
-                        if app.hosted and len(removed) >= HOSTED_MAX_REMOVED_SECTIONS:
-                            raise ApiError(400, "too_many_sections", "The demo has too many removed sections. Restore one instead.")
+                        current, _ = app.store.sections()
                         if len(current) >= sections.MAX_SECTIONS:
                             raise ApiError(400, "too_many_sections", f"You can have up to {sections.MAX_SECTIONS} sections.")
                         clean["new_id"] = sections.new_id()
@@ -667,13 +625,10 @@ def demo_disk_payload() -> dict:
 
 def create_server(port: int = 8765, data_dir: str = DEFAULT_DATA_DIR, home: str | None = None,
                   volumes_dir: str = "/Volumes", host: str = "127.0.0.1",
-                  demo_disk: bool = False, hosted_mode: bool = False) -> ThreadingHTTPServer:
-    # Only the public demo, which is confined to its made-up folder, may listen beyond loopback.
-    if host not in ("127.0.0.1", "::1", "localhost") and not (hosted_mode and host in ("0.0.0.0", "::")):
+                  demo_disk: bool = False) -> ThreadingHTTPServer:
+    if host not in ("127.0.0.1", "::1", "localhost"):
         raise ValueError("Storage Tracker only binds to loopback.")
-    if hosted_mode and not home:
-        raise ValueError("Hosted mode needs its demo home folder.")
-    app = App(data_dir, home or os.path.expanduser("~"), volumes_dir, demo_disk, hosted_mode)
+    app = App(data_dir, home or os.path.expanduser("~"), volumes_dir, demo_disk)
     port_ref = [port]
     server = ThreadingHTTPServer((host, port), make_handler(app, port_ref))
     port_ref[0] = server.server_address[1]
@@ -690,23 +645,7 @@ def main(argv=None) -> None:
     parser.add_argument("--volumes-dir", default="/Volumes", help=argparse.SUPPRESS)
     parser.add_argument("--open", action="store_true", help="Open the page in your default browser")
     parser.add_argument("--demo-disk", action="store_true", help="Show made-up disk totals (for screenshots)")
-    parser.add_argument("--hosted", action="store_true",
-                        help="Public online demo: listen on all interfaces (port from $PORT) and scan only "
-                             "a made-up demo folder, never this computer's files")
     args = parser.parse_args(argv)
-
-    if args.hosted:
-        base = tempfile.mkdtemp(prefix="storagetracker-demo-")
-        home = hosted.build_demo_home(base)
-        port = int(os.environ.get("PORT") or args.port)
-        server = create_server(port, os.path.join(base, "data"), home, os.path.join(base, "volumes"),
-                               host="0.0.0.0", hosted_mode=True)
-        server.app.store.add_folder(home)  # visitors start on the demo folder        print(f"Storage Tracker online demo listening on port {server.server_address[1]} (demo files only)", flush=True)
-        try:
-            server.serve_forever()
-        finally:
-            server.server_close()
-        return
 
     try:
         server = create_server(args.port, args.data_dir, args.home, args.volumes_dir, demo_disk=args.demo_disk)

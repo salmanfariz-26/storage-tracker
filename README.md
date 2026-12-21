@@ -119,33 +119,16 @@ not counted.
     the section.
 - APFS clones are separate files that share blocks, so they may still be counted more than once.
 
-## Online demo
-
-The online demo runs the real app on a free [Render](https://render.com) web service, set up
-by `render.yaml`. It starts with `python -m storagetracker --hosted`, which:
-
-- creates a folder of made-up demo files (photos, videos, Python and Java projects, app data)
-  and only ever scans, browses or measures inside it, never the server's own files;
-- shows made-up disk figures instead of the server's real ones;
-- accepts requests only from its own page, caps how many folders and sections visitors can add,
-  and keeps the demo folder tracked so every visitor has something to look at;
-- says at the top of the page that it is a demo, with a link back here.
-
-It can't show a visitor's own computer: for that, download it and run it locally. On the free
-plan the service sleeps after about 15 minutes without visitors, so the first visit after that
-takes 30 to 60 seconds. Everything a visitor adds is reset whenever the service restarts.
-
-Upkeep is automatic: Render redeploys on every push to `main`, and the GitHub Actions workflow
-in `.github/workflows/tests.yml` runs every test on macOS and Linux with three Python
-versions, and checks that the online demo starts, on every push and on the 1st of each month.
-
 ## Tests
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-138 tests. They build synthetic directory trees in temporary folders and start the server
+GitHub Actions (`.github/workflows/tests.yml`) runs them on macOS and Linux with Python 3.12 to 3.14
+on every push and on the 1st of each month. Windows is not covered yet.
+
+127 tests. They build synthetic directory trees in temporary folders and start the server
 on a random loopback port, with a temporary home and volumes folder. Disk totals are
 mocked, `/` mapping is tested against a fake Data volume, and no real user folder or
 volume is read. Kind and section tests check that totals add up, overlaps and shared

@@ -194,17 +194,6 @@ function renderDisk({ primary, others, demo }) {
 
 /* ---------------------------------------------------------------- folders */
 
-// The online demo scans made-up files on the server. Say so plainly, once, at the top.
-function showDemoNote(isHosted) {
-  const note = $("#demo-note");
-  if (!note || !isHosted || !note.hidden) return;
-  put(note, h("strong", {}, "Live demo. "),
-    "Everything here is made-up demo files on a web server, not your computer. To see what fills your own laptop, ",
-    h("a", { href: "https://github.com/salmanfariz-26/storage-tracker#readme" }, "download Storage Tracker"),
-    " and run it on your machine: it stays on your computer and never uploads anything.");
-  note.hidden = false;
-}
-
 async function loadFolders() {
   try {
     const data = await api("/api/folders");
@@ -212,14 +201,7 @@ async function loadFolders() {
     state.suggestions = data.suggestions;
     state.home = data.home;
     state.platform = data.platform || "";
-    state.hosted = !!data.hosted;
-    showDemoNote(state.hosted);
     renderFolders();
-    // The online demo opens on its demo folder, already scanned, so there is something to see.
-    if (state.hosted && !state.demoOpened && !state.selected) {
-      const demo = state.folders.find((f) => f.path === state.home);
-      if (demo) { state.demoOpened = true; selectFolder(demo.path); startScan(demo.path); }
-    }
   } catch (e) {
     put($("#folders"), h("li", {}, h("p", { class: "field-error" }, `Couldn't load folders. ${e.message}`),
       h("button", { type: "button", class: "textbtn", onclick: loadFolders }, "Try again")));
@@ -626,7 +608,7 @@ function crumbsEl(path) {
     else trail.append(h("button", { type: "button", onclick: () => drill(parts.slice(0, i + 1)) }, h("bdi", {}, p)));
   });
   const name = parts.length ? parts[parts.length - 1]
-    : root === "~" ? (state.hosted ? "Demo files" : "Home folder")
+    : root === "~" ? "Home folder"
     : (root.split(/[\\/]/).filter(Boolean).pop() || root);
   return [trail, titleEl(name, "crumb-current")];
 }

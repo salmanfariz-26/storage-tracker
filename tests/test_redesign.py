@@ -331,12 +331,7 @@ class NoRemoteAssets(unittest.TestCase):
             self.assertIsNone(imports.search(text), name)
             self.assertIsNone(fetches.search(text), name)
             for url in re.findall(r"https?://[^\s\"'<>)]+", text):
-                # The SVG namespace, and the one link the online demo's notice offers to click
-                # (a link loads nothing until someone follows it).
-                allowed = {"http://www.w3.org/2000/svg"}
-                if name == "app.js":
-                    allowed.add("https://github.com/salmanfariz-26/storage-tracker#readme")
-                self.assertIn(url, allowed, f"{name}: {url}")
+                self.assertEqual(url, "http://www.w3.org/2000/svg", f"{name}: {url}")
         self.assertGreaterEqual(checked, 7)
 
     def test_csp_blocks_remote_loads(self):
