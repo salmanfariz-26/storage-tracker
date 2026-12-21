@@ -17,7 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Windows is not covered yet: the suite assumes Unix permissions and allocation.
+        os: [ubuntu-latest, macos-latest]
         python: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4

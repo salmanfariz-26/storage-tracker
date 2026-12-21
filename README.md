@@ -136,7 +136,7 @@ plan the service sleeps after about 15 minutes without visitors, so the first vi
 takes 30 to 60 seconds. Everything a visitor adds is reset whenever the service restarts.
 
 Upkeep is automatic: Render redeploys on every push to `main`, and the GitHub Actions workflow
-in `.github/workflows/tests.yml` runs every test on macOS, Linux and Windows with three Python
+in `.github/workflows/tests.yml` runs every test on macOS and Linux with three Python
 versions, and checks that the online demo starts, on every push and on the 1st of each month.
 
 ## Tests
