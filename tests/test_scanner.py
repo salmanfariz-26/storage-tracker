@@ -96,6 +96,7 @@ class TestSymlinks(ScannerBase):
         self.assertEqual(r.root.files, 1)
 
 
+@unittest.skipIf(os.name == "nt", "Windows ignores Unix permission bits, so a folder can't be locked this way")
 class TestPermissions(ScannerBase):
     def test_denied_subdir_counted_and_scan_finishes(self):
         write(self.p("ok", "a.bin"), 3000)
@@ -221,6 +222,7 @@ class TestCancelAndDepth(ScannerBase):
             scanner.scan(self.root, progress=prog, cancel=ev)
         self.assertLess(calls["n"], 60)
 
+    @unittest.skipIf(os.name == "nt", "PATH_MAX and pathconf are Unix-only")
     def test_deep_tree_within_path_max_low_recursion_limit(self):
         path_max = os.pathconf(self.root, "PC_PATH_MAX")
         depth = (path_max - len(self.root) - len("/leaf.bin") - 8) // 2
@@ -237,6 +239,7 @@ class TestCancelAndDepth(ScannerBase):
         self.assertEqual(r.errors, 0)
         self.assertEqual(r.top_files[0][1].count("/"), depth)
 
+    @unittest.skipIf(os.name == "nt", "builds the tree with Unix dir_fd calls; the walk itself is OS-independent")
     def test_1500_levels_no_recursion_error(self):
         depth = 1500
         make_deep(self.root, depth, leaf_bytes=10)

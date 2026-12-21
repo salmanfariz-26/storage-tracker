@@ -305,9 +305,12 @@ class TestScans(ServerCase):
         self.assertEqual(done["status"], "done", done)
         r = done["result"]
         self.assertEqual(r["size"], tree_alloc(root))
-        self.assertEqual(r["files"], 5)
-        self.assertEqual(r["deniedCount"], 1)
-        self.assertEqual(r["denied"], ["locked"])
+        if os.name == "nt":  # Windows ignores the Unix lock, so the "locked" file is read too
+            self.assertEqual((r["files"], r["deniedCount"]), (6, 0))
+        else:
+            self.assertEqual(r["files"], 5)
+            self.assertEqual(r["deniedCount"], 1)
+            self.assertEqual(r["denied"], ["locked"])
         names = {c["name"] for c in r["children"]}
         self.assertEqual(names, {"sub", "web", "locked", None})
         self.assertEqual([x["path"] for x in r["rebuildable"]], ["web/node_modules"])
@@ -372,6 +375,7 @@ class TestScans(ServerCase):
         status, js = self.post_json("/api/scans", {"path": "rel"})
         self.assertEqual(status, 400)
 
+    @unittest.skipIf(os.name == "nt", "Windows ignores Unix permission bits, so a folder can't be locked this way")
     def test_scan_of_unreadable_root_reports_permission_error(self):
         root = self.mkhome("noperm")
         self.t.lock(root)

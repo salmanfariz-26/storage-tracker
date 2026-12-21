@@ -373,6 +373,7 @@ class TestMeasure(TempCase):
         res = self.measure([{"id": "m", "items": [item(self.p("A"), "file"), item(a, "folder")]}])
         self.assertEqual(res["sections"][0]["missing"], 2)
 
+    @unittest.skipIf(os.name == "nt", "Windows ignores Unix permission bits, so a folder can't be locked this way")
     def test_unreadable_subfolder(self):
         a = write(self.p("D", "a.jpg"), 2_000)
         write(self.p("D", "locked", "secret.jpg"), 9_000)

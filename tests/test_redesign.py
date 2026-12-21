@@ -106,6 +106,7 @@ class TreemapApi(ServerCase):
         self.assertTrue(view["inRebuildable"])
 
 
+@unittest.skipIf(os.name == "nt", "\"/\" and the Data volume are macOS and Unix paths")
 class RootMapping(ServerCase):
     """'/' maps to the Data volume. DATA_VOLUME points at a synthetic folder here."""
 
@@ -295,6 +296,7 @@ class DemoDisk(unittest.TestCase):
         self.assertFalse(js.get("demo"))
         self.assertEqual(js["primary"], fake)
 
+    @unittest.skipIf(os.name == "nt", "statvfs is Unix-only; Windows uses shutil.disk_usage")
     def test_volume_stats_math_synthetic(self):
         from collections import namedtuple
         from storagetracker import disk
